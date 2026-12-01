@@ -31,6 +31,9 @@ type Probe struct {
 	// Learn extracts values from the response data for later probes, e.g.
 	// the first device's ID.
 	Learn func(data any, into map[string]string)
+	// Needs lists learned values the probe requires even though its path
+	// does not use them, for endpoints that misbehave on an empty account.
+	Needs []string
 }
 
 // Result is the outcome of one probe.
@@ -97,6 +100,12 @@ func (c *Checker) Run(ctx context.Context, probes []Probe) []Result {
 
 func (c *Checker) run(ctx context.Context, p Probe, learned map[string]string) Result {
 	res := Result{Operation: p.Operation}
+	for _, name := range p.Needs {
+		if _, ok := learned[name]; !ok {
+			res.Skipped = fmt.Sprintf("needs a %s, and earlier probes found none", name)
+			return res
+		}
+	}
 
 	path := p.Path
 	for {

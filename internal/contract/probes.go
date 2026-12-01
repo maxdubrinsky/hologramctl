@@ -20,7 +20,9 @@ func Probes() []Probe {
 		{Operation: "getDevice", Path: "/devices/{deviceId}"},
 		{Operation: "getDeviceCount", Path: "/devices/count"},
 		{Operation: "getDeviceTags", Path: "/devices/tags"},
-		{Operation: "getDeviceLocations", Path: "/devices/locations", Query: limit(3)},
+		// Answers an undocumented 400 "Invalid device" on an account with no
+		// SIMs (observed 2026-12-01), so it only runs when there is one.
+		{Operation: "getDeviceLocations", Path: "/devices/locations", Query: limit(3), Needs: []string{"deviceId"}},
 		{Operation: "getPlans", Path: "/plans", Learn: firstID("planId")},
 		{Operation: "getPlan", Path: "/plans/{planId}"},
 		{Operation: "getRecentUsage", Path: "/usage/data/", Query: limit(3)},

@@ -88,7 +88,11 @@ func authCheckCommand() *cobra.Command {
 				Role  string      `json:"role"`
 			}
 			_ = json.Unmarshal(me.Data, &user)
-			fmt.Fprintf(out, "user:     %s %s <%s> (id %s, role %s)\n", user.First, user.Last, user.Email, user.ID, user.Role)
+			role := ""
+			if user.Role != "" {
+				role = ", role " + user.Role
+			}
+			fmt.Fprintf(out, "user:     %s %s <%s> (id %s%s)\n", user.First, user.Last, user.Email, user.ID, role)
 
 			orgs, err := c.Do(cmd.Context(), "GET", "/organizations", nil, nil)
 			if err != nil {

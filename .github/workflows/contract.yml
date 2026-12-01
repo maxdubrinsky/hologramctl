@@ -6,6 +6,9 @@ name: contract
 # turning null, changing type, or vanishing) as well as docs drifting from
 # this tool.
 #
+# Confirmed deviations live in internal/contract/known.go and are logged
+# rather than failed, so a failure here always means something new.
+#
 # Needs a HOLOGRAM_API_KEY repository secret. Without one, it skips. Every
 # probe is a GET; nothing here changes the account. A key from a role with
 # read access (Editor or higher) is enough.
@@ -60,7 +63,7 @@ jobs:
             echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo
             echo '```'
-            grep -E 'FAIL|^\s+/|SKIP' "$RUNNER_TEMP/contract.log" | head -n 200
+            grep -E 'FAIL|STALE|^\s+/|SKIP' "$RUNNER_TEMP/contract.log" | head -n 200
             echo '```'
           } > "$RUNNER_TEMP/issue.md"
           gh label create contract-break --color B60205 --description "Live API differs from its spec" 2>/dev/null || true

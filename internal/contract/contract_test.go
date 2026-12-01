@@ -45,17 +45,23 @@ func TestLive(t *testing.T) {
 	}
 	c := loadChecker(t, endpoint, key)
 
+	results := c.Run(context.Background(), Probes())
 	failed := 0
-	for _, r := range c.Run(context.Background(), Probes()) {
+	for _, r := range results {
 		switch {
 		case r.Skipped != "":
 			t.Logf("SKIP %s: %s", r.Operation, r.Skipped)
-		case r.OK():
-			t.Logf("ok   %s (%s)", r.Operation, r.Request)
-		default:
+		case len(r.New()) > 0:
 			failed++
-			t.Errorf("FAIL %s (%s): response does not match the spec:\n  %s", r.Operation, r.Request, strings.Join(r.Problems, "\n  "))
+			t.Errorf("FAIL %s (%s): response does not match the spec:\n  %s", r.Operation, r.Request, strings.Join(r.New(), "\n  "))
+		case len(r.KnownProblems()) > 0:
+			t.Logf("KNOWN %s (%s):\n  %s", r.Operation, r.Request, strings.Join(r.KnownProblems(), "\n  "))
+		default:
+			t.Logf("ok   %s (%s)", r.Operation, r.Request)
 		}
+	}
+	for _, d := range Unseen(results) {
+		t.Errorf("STALE known deviation for %s no longer occurs; remove it from internal/contract/known.go: %s", d.Operation, d.Note)
 	}
 	if failed > 0 {
 		t.Logf("%d operation(s) answered differently from their documented schema", failed)
@@ -111,5 +117,26 @@ func TestCatchesSchemaDrift(t *testing.T) {
 	}
 	if results[2].Skipped == "" {
 		t.Errorf("probe with an unlearned placeholder ran anyway")
+	}
+}
+
+func TestKnownDeviations(t *testing.T) {
+	r := Result{Operation: "getCurrentUser", Problems: []string{
+		`/data/registered: string doesn't match the format "date-time" (pattern ...)`,
+		`/data/id: value must be an integer`,
+	}}
+	if got := r.New(); len(got) != 1 || !strings.Contains(got[0], "/data/id") {
+		t.Errorf("new = %v", got)
+	}
+	if len(r.KnownProblems()) != 1 {
+		t.Errorf("known = %v", r.KnownProblems())
+	}
+	// A known deviation that stops happening is flagged as stale.
+	clean := []Result{{Operation: "getCurrentUser"}}
+	if len(Unseen(clean)) != 1 {
+		t.Errorf("stale deviation not reported")
+	}
+	if len(Unseen([]Result{r})) != 0 {
+		t.Errorf("occurring deviation reported as stale")
 	}
 }
