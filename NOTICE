@@ -1,0 +1,29 @@
+hologramctl
+Copyright (c) 2026 Max Dubrinsky
+
+This project is licensed under the MIT License. See LICENSE.
+
+
+THIRD-PARTY CONTENT
+-------------------
+
+api/openapi.json is Hologram's published OpenAPI document for the Hologram
+REST API, downloaded from <https://dashboard.hologram.io/api/1/docs/openapi.json>
+and reformatted (sorted keys, indented) so that changes to it diff cleanly.
+internal/catalog/operations.json is generated from it by cmd/gen-catalog and
+reproduces operation names, paths, parameter names, and the descriptive text
+Hologram publishes for them, so that this client can validate a call against
+its documented signature and explain it to a user or a model.
+
+That document and its descriptive text are the work of Hologram, Inc., not of
+this project's contributors. They are reproduced here for interoperability.
+The MIT grant in LICENSE covers the code in this repository; the contributors
+claim no ownership of Hologram's documentation and grant no rights in it.
+
+
+TRADEMARKS
+----------
+
+Hologram is a trademark of Hologram, Inc. This is an independent client and is
+not affiliated with, endorsed by, or sponsored by Hologram, Inc. The name is
+used only to identify the service that this client talks to.

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: hologramctl
+
+before:
+  hooks:
+    - go mod tidy
+    # A release that has not been tested is not a release. This runs before any
+    # artifact is built, so a failing test aborts the whole thing.
+    - go test ./...
+
+builds:
+  - id: hologramctl
+    main: .
+    binary: hologramctl
+    env:
+      - CGO_ENABLED=0
+    # The config file holds the API key and is protected by owner-only
+    # permissions, which Windows cannot express: os.Chmod there only toggles
+    # the read-only bit, so the guarantee in internal/config would silently not
+    # hold. Unix only until that is addressed properly.
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: hologramctl
+    formats:
+      - tar.gz
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    files:
+      - README.md
+      - LICENSE
+      # The catalogue ships inside the binary, so its attribution has to travel
+      # with the archive rather than only living in the repository.
+      - NOTICE
+      - CHANGELOG.md
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  # The curated CHANGELOG.md is the human record; this is the generated
+  # commit-level companion for the GitHub release page.
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+  groups:
+    - title: Security
+      regexp: '^.*?sec(urity)?(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: Features
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: Fixes
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 2
+    - title: Other
+      order: 999
+
+release:
+  # Land as a draft so the notes and artifacts get a read before anyone can
+  # install them. Publishing stays a deliberate act.
+  draft: true
+  prerelease: auto
+  footer: |
+    ## Install
+
+    ```
+    go install github.com/maxdubrinsky/hologramctl@{{ .Tag }}
+    ```

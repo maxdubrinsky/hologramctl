@@ -1,0 +1,155 @@
+name: spec-drift
+
+# Hologram changes its API in place under /api/1 without bumping the version,
+# so this watches the published OpenAPI document. When it changes, a PR lands
+# with the new spec, the regenerated catalogue, and two reports: what changed
+# for this tool's callers (operations and request parameters), and oasdiff's
+# full breaking-change check, which also covers response schemas.
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: spec-drift
+  cancel-in-progress: false
+
+env:
+  OASDIFF_VERSION: v1.41.0
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Fetch the live spec
+        id: fetch
+        run: |
+          cp api/openapi.json "$RUNNER_TEMP/base.json"
+          # -fetch writes the spec before regenerating, so a catalogue that
+          # cannot be generated (an unclassified operation) still leaves the
+          # new spec in place for the PR.
+          if go run ./cmd/gen-catalog -fetch 2> "$RUNNER_TEMP/generate.log"; then
+            echo "catalogue=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "catalogue=failed" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$RUNNER_TEMP/generate.log"
+          if git diff --quiet -- api/openapi.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No change to the published spec."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compare
+        if: steps.fetch.outputs.changed == 'true'
+        id: compare
+        run: |
+          go install "github.com/oasdiff/oasdiff@${OASDIFF_VERSION}"
+          base="$RUNNER_TEMP/base.json"
+          head="$RUNNER_TEMP/head.json"
+
+          # oasdiff cannot load Hologram's spec as published (it has a
+          # JSON Schema tuple where OpenAPI 3.0 wants a schema), so both sides
+          # are compared after the same narrow repair the generator applies.
+          go run ./cmd/gen-catalog -spec "$base" -repaired "$base.repaired"
+          go run ./cmd/gen-catalog -spec api/openapi.json -repaired "$head.repaired"
+
+          go run ./cmd/gen-catalog -spec api/openapi.json -diff "$base" > "$RUNNER_TEMP/catalogue.md"
+          oasdiff breaking "$base.repaired" "$head.repaired" --format markdown > "$RUNNER_TEMP/breaking.md" || true
+          oasdiff changelog "$base.repaired" "$head.repaired" --format markdown > "$RUNNER_TEMP/changelog.md" || true
+
+          count=$(oasdiff breaking "$base.repaired" "$head.repaired" --format json | jq 'length' || echo 0)
+          catalogue_breaking=$(grep -c '^### Breaking for callers' "$RUNNER_TEMP/catalogue.md" || true)
+          if [ "${count:-0}" -gt 0 ] || [ "${catalogue_breaking:-0}" -gt 0 ]; then
+            echo "breaking=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "breaking=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          # Run the suite against the new spec here, because a PR opened with
+          # the default token does not trigger the ci workflow.
+          if [ "${{ steps.fetch.outputs.catalogue }}" = "ok" ] && go test ./... > "$RUNNER_TEMP/test.log" 2>&1; then
+            echo "tests=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "tests=failed" >> "$GITHUB_OUTPUT"
+          fi
+
+          {
+            echo "Hologram's published OpenAPI document changed. This PR updates \`api/openapi.json\`"
+            if [ "${{ steps.fetch.outputs.catalogue }}" = "ok" ]; then
+              echo "and the generated catalogue."
+            else
+              echo "but the catalogue could not be regenerated; see below."
+            fi
+            echo
+            echo "## For this tool's callers"
+            echo
+            cat "$RUNNER_TEMP/catalogue.md"
+            if [ "${{ steps.fetch.outputs.catalogue }}" != "ok" ]; then
+              echo
+              echo "## Catalogue generation failed"
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/generate.log"
+              echo '```'
+            fi
+            echo
+            echo "## Breaking changes (oasdiff)"
+            echo
+            if [ -s "$RUNNER_TEMP/breaking.md" ]; then cat "$RUNNER_TEMP/breaking.md"; else echo "None detected."; fi
+            echo
+            echo "<details><summary>Full changelog (oasdiff)</summary>"
+            echo
+            cat "$RUNNER_TEMP/changelog.md"
+            echo
+            echo "</details>"
+            echo
+            echo "## Tests against the new spec"
+            echo
+            echo '```'
+            tail -n 40 "$RUNNER_TEMP/test.log" 2>/dev/null || echo "not run: catalogue generation failed"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+
+          # GitHub caps PR bodies at 65536 characters.
+          if [ "$(wc -c < "$RUNNER_TEMP/body.md")" -gt 60000 ]; then
+            head -c 60000 "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/body.trimmed"
+            printf '\n\n(truncated; see the workflow run for the full report)\n' >> "$RUNNER_TEMP/body.trimmed"
+            mv "$RUNNER_TEMP/body.trimmed" "$RUNNER_TEMP/body.md"
+          fi
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the drift PR
+        if: steps.fetch.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          # A PR opened with GITHUB_TOKEN does not run other workflows. Set a
+          # DRIFT_TOKEN secret (a fine-grained PAT with contents and pull
+          # request write on this repo) to have ci run on it as well.
+          token: ${{ secrets.DRIFT_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: spec-drift
+          delete-branch: true
+          commit-message: "chore(spec): sync Hologram OpenAPI document (${{ steps.compare.outputs.date }})"
+          title: "${{ steps.compare.outputs.breaking == 'true' && 'Breaking: ' || '' }}Hologram API spec changed (${{ steps.compare.outputs.date }})"
+          body-path: ${{ runner.temp }}/body.md
+          labels: |
+            spec-drift
+            ${{ steps.compare.outputs.breaking == 'true' && 'breaking' || '' }}
+            ${{ steps.compare.outputs.tests == 'failed' && 'needs-review' || '' }}
+          add-paths: |
+            api/openapi.json
+            internal/catalog/operations.json

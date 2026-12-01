@@ -1,0 +1,4 @@
+/hologramctl
+
+# GoReleaser build output.
+/dist/

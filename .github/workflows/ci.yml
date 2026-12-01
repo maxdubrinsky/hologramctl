@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::gofmt needed on: $unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      # Fails when the committed catalogue is stale against api/openapi.json,
+      # or when an operation in the spec has no reviewed safety classification
+      # in cmd/gen-catalog/policy.go. A spec drift PR stays red here until a
+      # person has classified every new operation.
+      - name: Catalogue matches spec and is fully reviewed
+        run: go run ./cmd/gen-catalog -check
+
+      - name: Test
+        run: go test -race ./...

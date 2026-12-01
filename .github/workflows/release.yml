@@ -1,0 +1,45 @@
+name: release
+
+# Releases are cut by pushing a tag, so publishing stays a deliberate act
+# rather than something that happens on every merge to main.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # GoReleaser builds its commit-level notes from the log, which is
+          # empty under the default shallow clone.
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # Belt and braces: .goreleaser.yaml runs the tests too, but running them
+      # here as well means a failure reads as a failed test rather than a
+      # failed release hook.
+      - name: Test
+        run: go test -race ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Catalogue matches spec and is fully reviewed
+        run: go run ./cmd/gen-catalog -check
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

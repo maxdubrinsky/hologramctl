@@ -1,0 +1,3291 @@
+[
+  {
+    "name": "confirmCurrentUserEmailChange",
+    "group": "account",
+    "method": "POST",
+    "path": "/users/me/email/confirm/",
+    "kind": "write",
+    "summary": "Confirm a pending email change for the current user",
+    "desc": "Submits the verification code Cognito emailed to the new address. On success the new email is saved and the updated user is returned. Requires a Cognito bearer token.",
+    "params": [
+      {
+        "name": "code",
+        "in": "body",
+        "type": "string",
+        "desc": "Verification code from the email",
+        "required": true
+      },
+      {
+        "name": "email",
+        "in": "body",
+        "type": "string",
+        "desc": "The new email address being confirmed",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "generateAPIKey",
+    "group": "account",
+    "method": "POST",
+    "path": "/users/me/apikey/",
+    "kind": "destructive",
+    "sensitive": true,
+    "summary": "Generate a new API key for the current user"
+  },
+  {
+    "name": "getAPIKey",
+    "group": "account",
+    "method": "GET",
+    "path": "/users/me/apikey/",
+    "kind": "read",
+    "sensitive": true,
+    "summary": "Get the current user's API key"
+  },
+  {
+    "name": "getCurrentUser",
+    "group": "account",
+    "method": "GET",
+    "path": "/users/me/",
+    "kind": "read",
+    "summary": "Get the currently authenticated user"
+  },
+  {
+    "name": "getAsyncChangeRequest",
+    "group": "async",
+    "method": "GET",
+    "path": "/asyncchangerequests/{requestId}",
+    "kind": "read",
+    "summary": "Get a single async change request by ID",
+    "desc": "Returns the full detail for a single async change request, including its child request IDs and decoded metadata.",
+    "params": [
+      {
+        "name": "requestId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Async change request ID",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "listAsyncChangeRequests",
+    "group": "async",
+    "method": "GET",
+    "path": "/asyncchangerequests",
+    "kind": "read",
+    "summary": "List async change requests",
+    "desc": "Returns a paginated list of async change requests. Async change requests represent background operations such as plan changes and SIM configuration updates that are processed asynchronously. Non-super-admin callers only receive requests for organizations they can access.",
+    "params": [
+      {
+        "name": "ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of request IDs to fetch"
+      },
+      {
+        "name": "parent_id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by parent request ID"
+      },
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by organization ID"
+      },
+      {
+        "name": "userid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by user ID"
+      },
+      {
+        "name": "request_type",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by request type",
+        "enum": [
+          "plan_change",
+          "euicc_audit",
+          "sim_configuration_update",
+          "sim_state_pause",
+          "sim_state_unpause",
+          "sim_state_activation"
+        ]
+      },
+      {
+        "name": "reference_type",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by the type of object being changed",
+        "enum": [
+          "device",
+          "link",
+          "simcard",
+          "sim_configuration"
+        ]
+      },
+      {
+        "name": "reference_id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by the ID of the object being changed"
+      },
+      {
+        "name": "deviceids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs; returns async records referencing those devices (reference_type=device) or their cellular links (reference_type=link). Resolves link IDs via CellularLinks before querying. Can be combined with other filters (e.g. orgid, states, reference_type); all filters are ANDed together."
+      },
+      {
+        "name": "states[]",
+        "in": "query",
+        "type": "array",
+        "items": "string",
+        "desc": "Filter by one or more states (repeat parameter for multiple values)"
+      },
+      {
+        "name": "start_after",
+        "in": "query",
+        "type": "string",
+        "desc": "Return requests started after this time (Unix timestamp or datetime string)"
+      },
+      {
+        "name": "start_before",
+        "in": "query",
+        "type": "string",
+        "desc": "Return requests started before this time (Unix timestamp or datetime string)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with ID less than this value (cursor-based pagination, ordered by ID descending)"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (default 25, max 1000)"
+      }
+    ]
+  },
+  {
+    "name": "getBalanceDataForOrg",
+    "group": "billing",
+    "method": "GET",
+    "path": "/organizations/{orgId}/balance/",
+    "kind": "read",
+    "summary": "Get organization account balance",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Organization ID",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "getBalanceHistoryForOrg",
+    "group": "billing",
+    "method": "GET",
+    "path": "/organizations/{orgId}/balancehistory/",
+    "kind": "read",
+    "summary": "List balance history for an organization",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Organization ID",
+        "required": true
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 1000)"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with ID less than this value"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device tag ID"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device tag IDs"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by device tag name"
+      },
+      {
+        "name": "transactionTypeId",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by transaction type ID"
+      }
+    ]
+  },
+  {
+    "name": "getBillingStatementCsv",
+    "group": "billing",
+    "method": "GET",
+    "path": "/organizations/{orgId}/statements/{statementId}/csv",
+    "kind": "read",
+    "summary": "Download a billing statement as a CSV file",
+    "desc": "Get a billing statement stream from DB (regenerated CSV)",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Organization ID",
+        "required": true
+      },
+      {
+        "name": "statementId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Billing statement ID",
+        "required": true
+      }
+    ],
+    "produces": "text/csv"
+  },
+  {
+    "name": "getOrganizationBilling",
+    "group": "billing",
+    "method": "GET",
+    "path": "/organizations/{orgId}/billing",
+    "kind": "read",
+    "summary": "Get organization billing configuration",
+    "desc": "Get billing info for the organization",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the organization",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "listBillingStatements",
+    "group": "billing",
+    "method": "GET",
+    "path": "/organizations/{orgId}/statements",
+    "kind": "read",
+    "summary": "List billing statements for an organization",
+    "desc": "Get billing statement records that match the passed in parameters",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Organization ID",
+        "required": true
+      },
+      {
+        "name": "id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by statement ID"
+      },
+      {
+        "name": "report_start_date",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by billing period start date"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with ID less than this value (cursor-based pagination, ordered by ID descending)"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (default 60)"
+      }
+    ]
+  },
+  {
+    "name": "getCsrDataEntry",
+    "group": "events",
+    "method": "GET",
+    "path": "/csr/data/{recordId}",
+    "kind": "read",
+    "summary": "Get single event",
+    "desc": "Alias of GET /data/messages/{recordId}.",
+    "params": [
+      {
+        "name": "recordId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Record ID",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "listCsrData",
+    "group": "events",
+    "method": "GET",
+    "path": "/csr/data",
+    "kind": "read",
+    "summary": "List events",
+    "desc": "Returns a paginated list of events",
+    "params": [
+      {
+        "name": "deviceid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device ID"
+      },
+      {
+        "name": "deviceids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs to filter by"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter messages logged after this timestamp (Unix epoch)"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter messages logged before this timestamp (Unix epoch)"
+      },
+      {
+        "name": "topicname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by a single topic name"
+      },
+      {
+        "name": "topicnames",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by multiple topic names (comma-separated)"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after the record with this ID (cursor-based pagination)"
+      }
+    ]
+  },
+  {
+    "name": "listCsrTags",
+    "group": "events",
+    "method": "GET",
+    "path": "/csr/tags",
+    "kind": "read",
+    "summary": "Get event tags",
+    "desc": "Returns a paginated list of event tags. Events are tagged with one or more tags to categorize them. Alerts in the frontend then \"subscribe\" to these tags and allow you to create notifications for different types of events.",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "string",
+        "desc": "Return results after this cursor value"
+      }
+    ]
+  },
+  {
+    "name": "createOrganization",
+    "group": "orgs",
+    "method": "POST",
+    "path": "/organizations",
+    "kind": "write",
+    "summary": "Create organization",
+    "desc": "Create a new organization",
+    "params": [
+      {
+        "name": "ccemails",
+        "in": "body",
+        "type": "string",
+        "desc": "Comma-separated list of email addresses to CC on billing communications"
+      },
+      {
+        "name": "invoice_text",
+        "in": "body",
+        "type": "string",
+        "desc": "Custom text to include on invoices"
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string",
+        "desc": "Name of the new organization"
+      }
+    ]
+  },
+  {
+    "name": "getOrganization",
+    "group": "orgs",
+    "method": "GET",
+    "path": "/organizations/{orgId}",
+    "kind": "read",
+    "summary": "Get an organization",
+    "desc": "Get organization details",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the organization",
+        "required": true
+      },
+      {
+        "name": "with_verified_status",
+        "in": "query",
+        "type": "integer",
+        "desc": "When true, include the email verification status of each member user"
+      },
+      {
+        "name": "withbilling_scheme",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include the billing scheme in the response"
+      }
+    ]
+  },
+  {
+    "name": "getUser",
+    "group": "orgs",
+    "method": "GET",
+    "path": "/users/{userId}/",
+    "kind": "read",
+    "summary": "Get a user by ID",
+    "params": [
+      {
+        "name": "userId",
+        "in": "path",
+        "type": "integer",
+        "desc": "User ID",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "listOrganizations",
+    "group": "orgs",
+    "method": "GET",
+    "path": "/organizations",
+    "kind": "read",
+    "summary": "List organizations",
+    "desc": "List organizations. Returns all organizations that you are a member of. This includes the personal organization tied to your user. When you create your Hologram account, a personal organization associated solely with your account is also created. This personal org is named after you. You cannot add other users to this personal organization.",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 1000)"
+      },
+      {
+        "name": "id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific organization ID"
+      },
+      {
+        "name": "ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of organization IDs to filter by"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after the record with this ID (cursor-based pagination)"
+      },
+      {
+        "name": "q",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to organizations whose name contains this string"
+      },
+      {
+        "name": "personal_for",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return only the personal organization owned by this user ID"
+      },
+      {
+        "name": "shared_orgs_only",
+        "in": "query",
+        "type": "integer",
+        "desc": "When true, exclude personal organizations and return only shared organizations"
+      },
+      {
+        "name": "userids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of user IDs; return only organizations that contain at least one of these users"
+      },
+      {
+        "name": "with_verified_status",
+        "in": "query",
+        "type": "integer",
+        "desc": "When true, include the email verification status of each member user"
+      },
+      {
+        "name": "withbilling_scheme",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include the billing scheme in results"
+      }
+    ]
+  },
+  {
+    "name": "listPendingInvites",
+    "group": "orgs",
+    "method": "GET",
+    "path": "/organizations/pending",
+    "kind": "read",
+    "summary": "List pending invites",
+    "desc": "Get all the pending invites for an organization"
+  },
+  {
+    "name": "listUsers",
+    "group": "orgs",
+    "method": "GET",
+    "path": "/users/",
+    "kind": "read",
+    "summary": "List users",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "userid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter to return a specific user by ID"
+      }
+    ]
+  },
+  {
+    "name": "updateUser",
+    "group": "orgs",
+    "method": "POST",
+    "path": "/users/{userId}/",
+    "kind": "write",
+    "summary": "Update a user",
+    "desc": "For users with a Cognito account, a new email isn't saved right away: Cognito emails a verification code to it, the response includes `email_status: CONFIRM_PENDING`, and the change is saved once the code is submitted to `POST /users/me/email/confirm/`. The current email stays active until then. Only the account owner can change the email of a user with a Cognito account. Admins can still change names. For users still on the legacy login system, the new email is saved immediately, a notice is sent to the old address, and a verification email is sent to the new one.",
+    "params": [
+      {
+        "name": "userId",
+        "in": "path",
+        "type": "integer",
+        "desc": "User ID",
+        "required": true
+      },
+      {
+        "name": "email",
+        "in": "body",
+        "type": "string",
+        "desc": "User's email address"
+      },
+      {
+        "name": "first",
+        "in": "body",
+        "type": "string",
+        "desc": "User's first name"
+      },
+      {
+        "name": "last",
+        "in": "body",
+        "type": "string",
+        "desc": "User's last name"
+      }
+    ]
+  },
+  {
+    "name": "getOrganizationDevicePlans",
+    "group": "plans",
+    "method": "GET",
+    "path": "/organizations/{orgId}/devices/plans",
+    "kind": "read",
+    "summary": "Get data plan inventory for organization",
+    "desc": "Returns a summary of device data plan distribution for an organization.",
+    "params": [
+      {
+        "name": "orgId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the organization",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "getPlan",
+    "group": "plans",
+    "method": "GET",
+    "path": "/plans/{planId}",
+    "kind": "read",
+    "summary": "Get data plan",
+    "desc": "Retrieves the details of a specific data plan.",
+    "params": [
+      {
+        "name": "planId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the plan",
+        "required": true
+      },
+      {
+        "name": "include_rate_card_range",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, each plan response will include variable_rates_range metadata sourced from the rate card API"
+      },
+      {
+        "name": "rate_card_effective_date",
+        "in": "query",
+        "type": "string",
+        "desc": "Override the effective date used when fetching plan rate card data"
+      }
+    ]
+  },
+  {
+    "name": "getPlanPricing",
+    "group": "plans",
+    "method": "GET",
+    "path": "/plans/pricing",
+    "kind": "read",
+    "summary": "Get all data plan pricing",
+    "desc": "Get pricing for a plan.\nRetrieves the pricing details of available plans.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "planid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter pricing to a specific plan ID"
+      },
+      {
+        "name": "planids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of plan IDs to filter pricing by"
+      },
+      {
+        "name": "haszdr",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, return only pricing entries that have a zero data rate configured (zero_data_rate_flag = 1)"
+      },
+      {
+        "name": "zone",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter pricing to a specific availability zone (e.g. global)"
+      }
+    ]
+  },
+  {
+    "name": "getPlans",
+    "group": "plans",
+    "method": "GET",
+    "path": "/plans",
+    "kind": "read",
+    "summary": "List data plans",
+    "desc": "List all data plans.\nReturns all data plans matching the specified parameters.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific plan ID"
+      },
+      {
+        "name": "ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of plan IDs to filter by"
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to plans whose name contains this string"
+      },
+      {
+        "name": "carrierid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to plans available on this carrier ID"
+      },
+      {
+        "name": "display_category",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to plans in this display category"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after the record with this ID (cursor-based pagination)"
+      },
+      {
+        "name": "include_rate_card_range",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, each plan response will include variable_rates_range metadata sourced from the rate card API"
+      },
+      {
+        "name": "rate_card_effective_date",
+        "in": "query",
+        "type": "string",
+        "desc": "Override the effective date used when fetching plan rate card data"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 1000)"
+      },
+      {
+        "name": "cellular_coverage_region_id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to plans assigned to this cellular coverage region ID"
+      },
+      {
+        "name": "network",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to plans available on this carrier ID (alias for carrierid)"
+      },
+      {
+        "name": "includezdr",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include zero data rate fields (zero_data_rate_flag, zero_data_rate) in each pricing tier"
+      },
+      {
+        "name": "includepid",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include the pricing entry ID (tier_pricing_id) in each pricing tier"
+      }
+    ]
+  },
+  {
+    "name": "configureSimCards",
+    "group": "sim-config",
+    "method": "POST",
+    "path": "/simcards/configure",
+    "kind": "write",
+    "summary": "Apply a SIM configuration to one or more SIM cards",
+    "desc": "Dispatches a configuration change to the specified SIM cards. Non-admin users may only target SIM cards they can access and configurations allowed by their plan.",
+    "params": [
+      {
+        "name": "configuration_id",
+        "in": "body",
+        "type": "integer",
+        "desc": "ID of the SIM configuration to apply",
+        "required": true
+      },
+      {
+        "name": "immediate",
+        "in": "body",
+        "type": "boolean",
+        "desc": "Skip the configuration queue; by default operations are queued at the time of the next usage update. If set and our backend is too busy to process the request in realtime this endpoint will return a 429 rate limit error until there is space for the request.  Non-internal users can only have 1 sim card id per request."
+      },
+      {
+        "name": "orgid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Required when plan_id is provided"
+      },
+      {
+        "name": "plan_id",
+        "in": "body",
+        "type": "integer",
+        "desc": "Change the device plan simultaneously; requires zone and orgid"
+      },
+      {
+        "name": "simcard_ids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "SIM card IDs to configure (max 250)",
+        "required": true
+      },
+      {
+        "name": "zone",
+        "in": "body",
+        "type": "string",
+        "desc": "Required when plan_id is provided"
+      }
+    ]
+  },
+  {
+    "name": "configureSingleSimCard",
+    "group": "sim-config",
+    "method": "POST",
+    "path": "/simcards/{simCardId}/configure/",
+    "kind": "write",
+    "summary": "Apply a SIM configuration to a single SIM card",
+    "desc": "Dispatches a configuration change to the specified SIM card. Non-admin users may only target a SIM card they can access and configurations allowed by their plan.",
+    "params": [
+      {
+        "name": "simCardId",
+        "in": "path",
+        "type": "integer",
+        "desc": "SIM card ID",
+        "required": true
+      },
+      {
+        "name": "configuration_id",
+        "in": "body",
+        "type": "integer",
+        "desc": "ID of the SIM configuration to apply",
+        "required": true
+      },
+      {
+        "name": "immediate",
+        "in": "body",
+        "type": "boolean",
+        "desc": "Skip the configuration queue; by default operations are queued at the time of the next usage update. If set and our backend is too busy to process the request in realtime this endpoint will return a 429 rate limit error until there is space for the request."
+      },
+      {
+        "name": "orgid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Required when plan_id is provided"
+      },
+      {
+        "name": "plan_id",
+        "in": "body",
+        "type": "integer",
+        "desc": "Change the device plan simultaneously; requires zone and orgid"
+      },
+      {
+        "name": "zone",
+        "in": "body",
+        "type": "string",
+        "desc": "Required when plan_id is provided"
+      }
+    ]
+  },
+  {
+    "name": "getSimConfiguration",
+    "group": "sim-config",
+    "method": "GET",
+    "path": "/simcards/configurations/{simConfigurationId}/",
+    "kind": "read",
+    "summary": "Get a single SIM configuration",
+    "desc": "Get a single SIM configuration via its id. Optionally provide an orgid or plan_ids to validate a configuration is applicable.",
+    "params": [
+      {
+        "name": "simConfigurationId",
+        "in": "path",
+        "type": "integer",
+        "desc": "SIM configuration ID",
+        "required": true
+      },
+      {
+        "name": "plan_ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated plan IDs; when provided, applicable_plan_ids is included in the result"
+      },
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Organization ID; when provided, applicable_plan_ids is included in the result"
+      }
+    ]
+  },
+  {
+    "name": "listSimConfigurations",
+    "group": "sim-config",
+    "method": "GET",
+    "path": "/simcards/configurations/",
+    "kind": "read",
+    "summary": "List SIM configurations",
+    "desc": "Returns available sim configurations based on the plans visible to all of a user's orgs. Optionally filter specific configurations with the parameters below.",
+    "params": [
+      {
+        "name": "ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated configuration IDs to filter by"
+      },
+      {
+        "name": "carrier_ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated carrier IDs to filter by"
+      },
+      {
+        "name": "disabled_carrier_ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated disabled carrier IDs to filter by"
+      },
+      {
+        "name": "enabled_carrier_id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by enabled carrier ID"
+      },
+      {
+        "name": "fallback_carrier_id",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by fallback carrier ID"
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by configuration name (case-insensitive substring match)"
+      },
+      {
+        "name": "plan_ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated plan IDs; when provided, applicable_plan_ids is included in each result"
+      },
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Organization ID; when provided, applicable_plan_ids is included in each result"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results (max 5000, default 50)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after this configuration ID"
+      }
+    ]
+  },
+  {
+    "name": "bulkClaimCellularLinks",
+    "group": "sims",
+    "method": "POST",
+    "path": "/links/cellular/bulkclaim",
+    "kind": "write",
+    "billable": true,
+    "summary": "Activate SIMs (bulk)",
+    "desc": "Activate SIMs by ICCID range, individual ICCID list, or EID range. Any ICCID of a profile manufactured on the SIM can be used to activate a SIM. Maximum of 2,500 SIMs per request. Once a SIM is activated, you can begin passing data. `plan` and `zone` are required for all live activations. The start and end ICCID in a range must be real ICCIDs.",
+    "params": [
+      {
+        "name": "eidrange",
+        "in": "body",
+        "type": "string",
+        "desc": "Inclusive EID range to activate, formatted as {first}-{last}. Exactly one of sims, simrange, or eidrange is required."
+      },
+      {
+        "name": "invalidatePreflightSims",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, SIMs currently in preflight (test mode) are treated as new live activations rather than test-to-live transitions. Preflight plan and zone are replaced with the values provided in this request."
+      },
+      {
+        "name": "overage_limit",
+        "in": "body",
+        "type": "integer",
+        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+      },
+      {
+        "name": "plan",
+        "in": "body",
+        "type": "integer",
+        "desc": "Data plan ID to assign to each activated SIM. Required for live activations."
+      },
+      {
+        "name": "simrange",
+        "in": "body",
+        "type": "string",
+        "desc": "Inclusive ICCID range of profiles on SIMs to activate, formatted as {first}-{last}. Exactly one of sims, simrange, or eidrange is required. ICCIDs must be real ICCIDs."
+      },
+      {
+        "name": "sims",
+        "in": "body",
+        "type": "array",
+        "items": "string",
+        "desc": "List of profile ICCIDs on SIMs to activate. Exactly one of sims, simrange, or eidrange is required."
+      },
+      {
+        "name": "smslimit",
+        "in": "body",
+        "type": "number",
+        "desc": "Maximum number of SMS messages allowed, within the organization's SMS limit; SIM is paused when this limit is reached (-1 for no limit)"
+      },
+      {
+        "name": "tagid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Tag ID to apply to every activated SIM."
+      },
+      {
+        "name": "threshold",
+        "in": "body",
+        "type": "number",
+        "desc": "Data warning threshold in bytes. An event is created when data usage exceeds this value (-1 for no threshold)"
+      },
+      {
+        "name": "zone",
+        "in": "body",
+        "type": "string",
+        "desc": "Coverage zone of the plan. Required for live activations."
+      }
+    ]
+  },
+  {
+    "name": "changeDevicePlanBulk",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/changeplan",
+    "kind": "write",
+    "billable": true,
+    "summary": "Change data plan for SIMs (bulk)",
+    "desc": "Change the data plan for the given devices. Non-pending paused profiles (PAUSED-USER, PAUSED-SYS) can change plans when the new plan uses the same CSP (no coverage change). Pending paused profiles remain rejected. Existing data limits are kept unless overage_limit or data_limit_bytes is sent.",
+    "params": [
+      {
+        "name": "preview",
+        "in": "query",
+        "type": "boolean",
+        "desc": "If true, simulate the operation without making changes"
+      },
+      {
+        "name": "data_limit_bytes",
+        "in": "body",
+        "type": "integer",
+        "desc": "Absolute total data usage limit in bytes (plan included data plus overage) applied to every SIM being changed; SIM pauses when usage reaches this value. Null removes the limit. Omit to keep current limits. Cannot be combined with overage_limit."
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of device IDs to change plans for",
+        "required": true
+      },
+      {
+        "name": "orgid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Organization ID of the devices to change plans for",
+        "required": true
+      },
+      {
+        "name": "overage_limit",
+        "in": "body",
+        "type": "integer",
+        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Omit to keep current limits. Cannot be combined with data_limit_bytes."
+      },
+      {
+        "name": "planid",
+        "in": "body",
+        "type": "integer",
+        "desc": "ID of the data plan to assign",
+        "required": true
+      },
+      {
+        "name": "useacctbalance",
+        "in": "body",
+        "type": "boolean",
+        "desc": "Apply account balance credit to this order"
+      },
+      {
+        "name": "zone",
+        "in": "body",
+        "type": "string",
+        "desc": "Geographic zone for the plan",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "changeDevicePlanSingle",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/{deviceId}/changeplan",
+    "kind": "write",
+    "billable": true,
+    "summary": "Change SIM data plan",
+    "desc": "Change the data plan for the given device. Non-pending paused profiles (PAUSED-USER, PAUSED-SYS) can change plans when the new plan uses the same CSP (no coverage change). Pending paused profiles remain rejected. Existing data limits are kept unless overage_limit or data_limit_bytes is sent.",
+    "params": [
+      {
+        "name": "deviceId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device",
+        "required": true
+      },
+      {
+        "name": "preview",
+        "in": "query",
+        "type": "boolean",
+        "desc": "If true, simulate the operation without making changes"
+      },
+      {
+        "name": "data_limit_bytes",
+        "in": "body",
+        "type": "integer",
+        "desc": "Absolute total data usage limit in bytes (plan included data plus overage) applied to every SIM being changed; SIM pauses when usage reaches this value. Null removes the limit. Omit to keep current limits. Cannot be combined with overage_limit."
+      },
+      {
+        "name": "orgid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Organization ID of the devices to change plans for",
+        "required": true
+      },
+      {
+        "name": "overage_limit",
+        "in": "body",
+        "type": "integer",
+        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Omit to keep current limits. Cannot be combined with data_limit_bytes."
+      },
+      {
+        "name": "planid",
+        "in": "body",
+        "type": "integer",
+        "desc": "ID of the data plan to assign",
+        "required": true
+      },
+      {
+        "name": "useacctbalance",
+        "in": "body",
+        "type": "boolean",
+        "desc": "Apply account balance credit to this order"
+      },
+      {
+        "name": "zone",
+        "in": "body",
+        "type": "string",
+        "desc": "Geographic zone for the plan",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "changeDeviceStateBulk",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/state",
+    "kind": "write",
+    "by_value": [
+      {
+        "param": "state",
+        "value": "pause",
+        "kind": "write"
+      },
+      {
+        "param": "state",
+        "value": "live",
+        "kind": "write",
+        "billable": true
+      },
+      {
+        "param": "state",
+        "value": "deactivate",
+        "kind": "destructive",
+        "billable": true
+      }
+    ],
+    "summary": "Change SIM state (bulk)",
+    "desc": "Change the state of SIMs in multiple devices at once. Supported state values are `pause`, `live`, and `deactivate`.\n\nPausing the SIM will prevent your device from passing any data on all profiles installed on the SIM. Paused SIMs still incur Monthly Recurring Charges.\n\nDeactivating permanently removes SIM cards from service and is supported from any non-deactivated state, including SIMs in Test Mode (network states of `TEST-ACTIVATE`, `TEST-HIBERNATE`, `TEST-AUTOACTIVATE`, and their `-PENDING` variants).",
+    "params": [
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of device IDs to update",
+        "required": true
+      },
+      {
+        "name": "state",
+        "in": "body",
+        "type": "string",
+        "desc": "The new state for all SIM cards on the devices. Valid values are `pause`, `live`, or `deactivate`. Deactivation is supported from any non-deactivated state, including preflight/test mode states (TEST-ACTIVATE, TEST-HIBERNATE, TEST-AUTOACTIVATE, and their -PENDING variants).",
+        "required": true,
+        "enum": [
+          "pause",
+          "live",
+          "deactivate"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changeDeviceStateSingle",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/{deviceId}/state",
+    "kind": "write",
+    "by_value": [
+      {
+        "param": "state",
+        "value": "pause",
+        "kind": "write"
+      },
+      {
+        "param": "state",
+        "value": "live",
+        "kind": "write",
+        "billable": true
+      },
+      {
+        "param": "state",
+        "value": "deactivate",
+        "kind": "destructive",
+        "billable": true
+      }
+    ],
+    "summary": "Change SIM state",
+    "desc": "Change the state of a SIM in a device. Supported state values are `pause`, `live`, and `deactivate`.\n\nPausing the SIM will prevent your device from passing any data on all profiles installed on the SIM. Paused SIMs still incur Monthly Recurring Charges.\n\nDeactivating permanently removes the SIM card from service. Deactivation is supported from any non-deactivated state, including SIMs in Test Mode (network states of `TEST-ACTIVATE`, `TEST-HIBERNATE`, `TEST-AUTOACTIVATE`, and their `-PENDING` variants).",
+    "params": [
+      {
+        "name": "deviceId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device",
+        "required": true
+      },
+      {
+        "name": "state",
+        "in": "body",
+        "type": "string",
+        "desc": "New state to set. Valid values are `pause`, `live`, or `deactivate`.",
+        "required": true,
+        "enum": [
+          "pause",
+          "live",
+          "deactivate"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changeDeviceUsageLimitBulk",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/usagelimit",
+    "kind": "write",
+    "summary": "Update SIM usage limits (bulk)",
+    "desc": "Updates the data usage limit, SMS limit, and data warning threshold for one or more SIMs using the device ID for each SIM. Values must be >= -1 where -1 means no limit.\n\nData usage limits are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB data limit will trigger an event when the SIM uses 750 MB of data.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
+    "any_of": [
+      [
+        "datathreshold",
+        "overagelimit",
+        "smslimit"
+      ]
+    ],
+    "params": [
+      {
+        "name": "datathreshold",
+        "in": "body",
+        "type": "number",
+        "desc": "Data warning threshold in bytes; an event is created when data usage reaches this value (-1 for no limit)"
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of device IDs to update usage limits for",
+        "required": true
+      },
+      {
+        "name": "overagelimit",
+        "in": "body",
+        "type": "number",
+        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+      },
+      {
+        "name": "smslimit",
+        "in": "body",
+        "type": "number",
+        "desc": "Maximum number of SMS messages allowed, within the organization's SMS limit; SIM is paused when this limit is reached"
+      }
+    ]
+  },
+  {
+    "name": "changeDeviceUsageLimitSingle",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/{deviceId}/usagelimit",
+    "kind": "write",
+    "summary": "Update SIM usage limits",
+    "desc": "Updates the data usage limit, SMS limit, and data warning threshold for a SIM using the device ID for the SIM. Values must be >= -1, where -1 means no limit.\n\nData usage limits are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB data limit will trigger an event when the SIM uses 750 MB of data.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
+    "any_of": [
+      [
+        "datathreshold",
+        "overagelimit",
+        "smslimit"
+      ]
+    ],
+    "params": [
+      {
+        "name": "deviceId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device",
+        "required": true
+      },
+      {
+        "name": "datathreshold",
+        "in": "body",
+        "type": "number",
+        "desc": "Data warning threshold in bytes; an event is created when data usage reaches this value (-1 for no limit)"
+      },
+      {
+        "name": "overagelimit",
+        "in": "body",
+        "type": "number",
+        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+      },
+      {
+        "name": "smslimit",
+        "in": "body",
+        "type": "number",
+        "desc": "Maximum number of SMS messages allowed, within the organization's SMS limit; SIM is paused when this limit is reached"
+      }
+    ]
+  },
+  {
+    "name": "createDeviceChangeStateTasks",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/batch/state",
+    "kind": "write",
+    "by_value": [
+      {
+        "param": "state",
+        "value": "pause",
+        "kind": "write"
+      },
+      {
+        "param": "state",
+        "value": "live",
+        "kind": "write",
+        "billable": true
+      },
+      {
+        "param": "state",
+        "value": "deactivate",
+        "kind": "destructive",
+        "billable": true
+      }
+    ],
+    "summary": "Change SIM state (batch)",
+    "desc": "Create a batch job to change the state of a large set of SIMs using the device ID for each SIM. Accepts device IDs directly or a bulk filter criteria. Returns a list of tasks for the batch runner.",
+    "any_of": [
+      [
+        "deviceids",
+        "deviceFilters"
+      ]
+    ],
+    "params": [
+      {
+        "name": "allSelected",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, select all devices in the organization (subject to excludedDeviceIds)."
+      },
+      {
+        "name": "deviceFilters",
+        "in": "body",
+        "type": "object",
+        "desc": "Filter criteria for bulk device selection via BulkSelection. When resolved from the database (default), accepts the same filter fields as GET /devices (e.g. states, tagids, planid). When useSearch is true, also accepts search-index filter fields (e.g. links_cur_billing_data_used)."
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Explicit list of device IDs to include in the selection."
+      },
+      {
+        "name": "excludedDeviceIds",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Device IDs to exclude from the bulk selection."
+      },
+      {
+        "name": "pagesSelected",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Top-level page numbers selected; presence triggers bulk device selection."
+      },
+      {
+        "name": "useSearch",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, resolve the device selection from the search index using deviceFilters instead of the database."
+      },
+      {
+        "name": "state",
+        "in": "body",
+        "type": "string",
+        "desc": "New state: pause, live, or deactivate",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "createDeviceUsageLimitTasks",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/batch/usagelimit",
+    "kind": "write",
+    "summary": "Update SIM data usage limits (batch)",
+    "desc": "Create a batch job to update the usage limits for a large set of SIMs using the device ID for each SIM. Returns a list of tasks for the batch runner.\n\nData usage limits are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB data limit will trigger an event when the SIM uses 750 MB of data.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
+    "any_of": [
+      [
+        "datathreshold",
+        "overagelimit",
+        "smslimit"
+      ]
+    ],
+    "params": [
+      {
+        "name": "datathreshold",
+        "in": "body",
+        "type": "number",
+        "desc": "Data warning threshold in bytes; an event is created when data usage reaches this value (-1 for no limit)"
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of device IDs to update",
+        "required": true
+      },
+      {
+        "name": "overagelimit",
+        "in": "body",
+        "type": "number",
+        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+      },
+      {
+        "name": "smslimit",
+        "in": "body",
+        "type": "number",
+        "desc": "SMS limit; SIM is paused when this limit is reached (-1 for no limit)"
+      }
+    ]
+  },
+  {
+    "name": "getDevice",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/{deviceId}",
+    "kind": "read",
+    "summary": "Get a SIM by device ID",
+    "desc": "Retrieves the details of an existing SIM (device). Specify the SIM's unique device ID in the request URL, which you can find in your dashboard.",
+    "params": [
+      {
+        "name": "deviceId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "getDeviceBatchStateJobs",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/batch/state",
+    "kind": "read",
+    "summary": "Get bulk state change job status",
+    "desc": "Get the status of all current bulk state change jobs. State changes can take time to process for large numbers of devices. If the org does not have a plan that supports seeing activity history, this endpoint will return a 403.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      }
+    ]
+  },
+  {
+    "name": "getDeviceCount",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/count",
+    "kind": "read",
+    "summary": "Get SIM count",
+    "desc": "Returns the total number of SIMs (devices) for the organization.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Single tag ID to filter by."
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of tag IDs."
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of link (profile) IDs."
+      },
+      {
+        "name": "states",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of network states."
+      },
+      {
+        "name": "sims",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of profile ICCIDs."
+      },
+      {
+        "name": "simrange",
+        "in": "query",
+        "type": "string",
+        "desc": "Range of profile ICCIDs separated by a hyphen."
+      }
+    ]
+  },
+  {
+    "name": "getDeviceLocations",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/locations",
+    "kind": "read",
+    "summary": "Get SIM locations",
+    "desc": "Retrieve location information for SIMs (devices) that have reported location data. Returns a paginated list of SIMs with their most recent location including latitude, longitude, and accuracy range.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after the record with this ID (cursor-based pagination)"
+      },
+      {
+        "name": "ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs to filter by"
+      }
+    ]
+  },
+  {
+    "name": "getDeviceNames",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/names",
+    "kind": "read",
+    "summary": "Get SIM (device) names",
+    "desc": "Retrieve a mapping of device IDs to names for SIMs in the organization. Returns a paginated list with device IDs as keys and names as values.",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 2000)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after the record with this ID (cursor-based pagination)"
+      }
+    ]
+  },
+  {
+    "name": "getDevicePages",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/pages",
+    "kind": "read",
+    "summary": "List SIMs (paginated)",
+    "desc": "Retrieve pagination information for SIMs retrieved from `/devices` for organizations with many SIMs. This endpoint will return empty data if there are fewer SIMs than the limit specified.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "states",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of network states to filter by."
+      },
+      {
+        "name": "deviceids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs to include"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to SIMs with this tag ID"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of tag IDs to filter by"
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of profile cellular link IDs to filter by"
+      },
+      {
+        "name": "sims",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of SIM profile ICCIDs to filter by"
+      },
+      {
+        "name": "simrange",
+        "in": "query",
+        "type": "string",
+        "desc": "SIM range to filter by, formatted as start-end"
+      },
+      {
+        "name": "devicesPerPage",
+        "in": "query",
+        "type": "integer",
+        "desc": "Number of results per page; used to compute page boundary IDs. Defaults to limit minus 1 if not provided."
+      },
+      {
+        "name": "showHidden",
+        "in": "query",
+        "type": "integer",
+        "desc": "When true, include hidden devices in results"
+      }
+    ]
+  },
+  {
+    "name": "getDeviceWebhook",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/{deviceId}/webhook",
+    "kind": "read",
+    "summary": "Get SIM webhook",
+    "desc": "Returns the webhook configuration for the specified SIM (device).",
+    "params": [
+      {
+        "name": "deviceId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device",
+        "required": true
+      },
+      {
+        "name": "guid",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to the webhook with this GUID"
+      }
+    ]
+  },
+  {
+    "name": "getDevices",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices",
+    "kind": "read",
+    "summary": "List SIMs (devices)",
+    "desc": "Retrieve a list of SIMs (devices) with their detailed information including profile information (cellular links), session data, and metadata. SIMs are returned sorted by creation date, with the most recent SIMs appearing first. Use the `limit` and `startafter` parameters together for cursor-based pagination through large SIM lists.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results after the record with this ID (cursor-based pagination)"
+      },
+      {
+        "name": "slim",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When set to 1, return a compact response with fewer fields"
+      },
+      {
+        "name": "withlocation",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include last known location data in each SIM record (default: true)"
+      },
+      {
+        "name": "states",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of SIM states to filter by (e.g. LIVE,PAUSED-USER,CONNECTED)"
+      },
+      {
+        "name": "ids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs to filter by"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to SIMs with this tag ID"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of tag IDs to filter by"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to SIMs with this tag name"
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to SIMs matching this exact name"
+      },
+      {
+        "name": "imei",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to devices with this IMEI"
+      },
+      {
+        "name": "linkid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to devices with this cellular link ID"
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of profile cellular link IDs to filter by"
+      },
+      {
+        "name": "planid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to SIMs subscribed to this data plan ID"
+      },
+      {
+        "name": "iccid",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to SIM profiles with this ICCID"
+      },
+      {
+        "name": "iccids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of ICCIDs to filter by"
+      },
+      {
+        "name": "sim",
+        "in": "query",
+        "type": "string",
+        "desc": "Alias for iccid — filter results to devices with this ICCID"
+      },
+      {
+        "name": "sims",
+        "in": "query",
+        "type": "string",
+        "desc": "Alias for iccids — comma-separated list of ICCIDs to filter by"
+      },
+      {
+        "name": "imsi",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to SIM profiles with this IMSI"
+      },
+      {
+        "name": "msisdn",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to devices with this MSISDN"
+      },
+      {
+        "name": "simcardid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to devices with this SIM card ID"
+      },
+      {
+        "name": "eid",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to SIMs with this EID"
+      },
+      {
+        "name": "eids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of EIDs to filter by"
+      },
+      {
+        "name": "eidrange",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by EID range in \"start-end\" format"
+      },
+      {
+        "name": "showHidden",
+        "in": "query",
+        "type": "integer",
+        "desc": "When true, include hidden devices in results"
+      },
+      {
+        "name": "phone",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter results to SIMs with this phone number"
+      },
+      {
+        "name": "tunnelable",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to SIMs with this tunnelable flag value"
+      }
+    ]
+  },
+  {
+    "name": "getDevicesReport",
+    "group": "sims",
+    "method": "GET",
+    "path": "/reports/devices",
+    "kind": "read",
+    "summary": "Get SIM counts for the current organization",
+    "params": [
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Start of time range (Unix timestamp)"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "End of time range (Unix timestamp)"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated tag IDs to filter by"
+      }
+    ]
+  },
+  {
+    "name": "getDevicesWithOpenSessions",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/opensessions",
+    "kind": "read",
+    "summary": "List SIMs with open data sessions",
+    "desc": "Returns a list of device IDs that currently have an open cellular data session.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      }
+    ]
+  },
+  {
+    "name": "getPastActiveDeviceCount",
+    "group": "sims",
+    "method": "GET",
+    "path": "/devices/activecount",
+    "kind": "read",
+    "summary": "Get past active SIM count",
+    "desc": "Returns the count of SIMs (devices) that were active at a given point in time.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "timestamp",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp at which to evaluate the active device count"
+      }
+    ]
+  },
+  {
+    "name": "postDeviceMessage",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/messages",
+    "kind": "write",
+    "billable": true,
+    "summary": "Send TCP/UDP cloud message to a SIM",
+    "desc": "Send a cloud message (data) to one or more SIMs using device IDs. Messages can be sent as plain text using the `data` parameter or as base64-encoded content using the `base64data` parameter. Port must be between 1 and 65535. Protocol must be TCP or UDP. Max data size is 10K.",
+    "params": [
+      {
+        "name": "base64data",
+        "in": "body",
+        "type": "string",
+        "desc": "Data to send encoded in base64. Max 10K"
+      },
+      {
+        "name": "data",
+        "in": "body",
+        "type": "string",
+        "desc": "Data to send (plain text). Max 10K"
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of device IDs to send the message to",
+        "required": true
+      },
+      {
+        "name": "encrypted",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true (default), encrypt the message payload"
+      },
+      {
+        "name": "port",
+        "in": "body",
+        "type": "integer",
+        "desc": "Destination port number (1–65535)",
+        "required": true
+      },
+      {
+        "name": "protocol",
+        "in": "body",
+        "type": "string",
+        "desc": "Transport protocol for the message",
+        "required": true,
+        "enum": [
+          "TCP",
+          "UDP"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "transferDevicesToOrganization",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/transfer",
+    "kind": "destructive",
+    "summary": "Transfer SIMs to organization (bulk)",
+    "desc": "Transfer devices to a different organization. Maximum of 3000 devices per request. All devices must belong to the same source organization.",
+    "params": [
+      {
+        "name": "preview",
+        "in": "query",
+        "type": "boolean",
+        "desc": "If true, simulate the operation without making changes"
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of device IDs to transfer",
+        "required": true
+      },
+      {
+        "name": "orgid",
+        "in": "body",
+        "type": "integer",
+        "desc": "ID of the destination organization",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "updateDevice",
+    "group": "sims",
+    "method": "PUT",
+    "path": "/devices/{deviceId}",
+    "kind": "write",
+    "summary": "Rename, transfer, or manage tunneling for a SIM",
+    "desc": "Updates the specified SIM by setting the values of the parameters passed. Any parameters not provided will be left unchanged. This endpoint allows you to rename a SIM/device, transfer ownership of the SIM to a different organization, and enable or disable secure device tunneling with Spacebridge.",
+    "params": [
+      {
+        "name": "deviceId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device",
+        "required": true
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string",
+        "desc": "New device name"
+      },
+      {
+        "name": "orgid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Transfer device to this organization"
+      },
+      {
+        "name": "tunnelable",
+        "in": "body",
+        "type": "boolean",
+        "desc": "Enable or disable SpaceBridge tunneling for the device"
+      }
+    ]
+  },
+  {
+    "name": "updateDeviceNames",
+    "group": "sims",
+    "method": "POST",
+    "path": "/devices/names",
+    "kind": "write",
+    "summary": "Update SIM names (bulk)",
+    "desc": "Bulk update SIM names. Either supply `prefix` to rename each selected device to `{prefix} ({last 5 ICCID digits})` (or the prefix alone when `skipPostfix` is true), or supply `names` to set an explicit name per device. With `prefix`, devices are selected via `deviceids`, bulk-selection filters, or a combination of both; with `names`, the listed devices are renamed and all selection parameters are ignored. Requires the `bulk_rename` feature flag on the organization.",
+    "params": [
+      {
+        "name": "preview",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, return a sample of devices that would be renamed without making changes"
+      },
+      {
+        "name": "allSelected",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, select all devices in the organization (subject to excludedDeviceIds)."
+      },
+      {
+        "name": "deviceFilters",
+        "in": "body",
+        "type": "object",
+        "desc": "Filter criteria for bulk device selection via BulkSelection. When resolved from the database (default), accepts the same filter fields as GET /devices (e.g. states, tagids, planid). When useSearch is true, also accepts search-index filter fields (e.g. links_cur_billing_data_used)."
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Explicit list of device IDs to include in the selection."
+      },
+      {
+        "name": "excludedDeviceIds",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Device IDs to exclude from the bulk selection."
+      },
+      {
+        "name": "pagesSelected",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Top-level page numbers selected; presence triggers bulk device selection."
+      },
+      {
+        "name": "useSearch",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, resolve the device selection from the search index using deviceFilters instead of the database."
+      },
+      {
+        "name": "linkids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Profile cellular link IDs to include in the selection."
+      },
+      {
+        "name": "names",
+        "in": "body",
+        "type": "array",
+        "items": "object",
+        "desc": "Explicit per-device names. When provided, each listed device is renamed to exactly its supplied name and the prefix and device-selection parameters are ignored."
+      },
+      {
+        "name": "prefix",
+        "in": "body",
+        "type": "string",
+        "desc": "String prepended to every renamed device. The last 5 digits of the active ICCID are appended in parentheses unless skipPostfix is true. Required unless names is provided."
+      },
+      {
+        "name": "skipPostfix",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, set each device name to the prefix exactly, with no ICCID suffix appended."
+      }
+    ]
+  },
+  {
+    "name": "updateSimLocation",
+    "group": "sims",
+    "method": "POST",
+    "path": "/links/cellular/updatelocation",
+    "kind": "write",
+    "summary": "Update location / Network refresh",
+    "desc": "Triggers an update location command for the specified profiles, using the cellular link ID for each profile. Update location / network refresh commands are not supported by all carriers. Only profiles in a `LIVE`, `TEST-ACTIVATE`, or `TEST-AUTOACTIVATE` network state can open data sessions and are eligible for this command, other states will fail.",
+    "params": [
+      {
+        "name": "preview",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, run every validation check without triggering the carrier location update. Use this to confirm a selection is eligible before committing to it — an error response here means the real (non-preview) request would also fail."
+      },
+      {
+        "name": "linkids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "List of profiles to update via their cellular link IDs (up to 10)",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "receiveInboundSMS",
+    "group": "sms",
+    "method": "POST",
+    "path": "/sms/incoming/",
+    "kind": "write",
+    "billable": true,
+    "summary": "Route an inbound SMS to a SIM",
+    "desc": "Authenticated endpoint for delivering inbound SMS to a SIM. Fails if the carrier on a SIM's enabled profile does not support SMS, or does not support a custom from number when `fromnumber` is set. The error payload maps each failing device ID to its reason.",
+    "params": [
+      {
+        "name": "preview",
+        "in": "query",
+        "type": "integer",
+        "desc": "Set to `1` to run every validation check without sending the SMS. The value is compared to 1 as a number, so non-numeric values such as `true` are treated as a real request and send the SMS. An error response here means the real (non-preview) request would also fail.",
+        "enum": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "base64body",
+        "in": "body",
+        "type": "string",
+        "desc": "Base64-encoded message body; takes precedence over body if provided"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "type": "string",
+        "desc": "SMS message body (plain text)"
+      },
+      {
+        "name": "deviceid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Target device ID"
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Target device IDs"
+      },
+      {
+        "name": "fromnumber",
+        "in": "body",
+        "type": "string",
+        "desc": "Source phone number"
+      },
+      {
+        "name": "phonenumber",
+        "in": "body",
+        "type": "string",
+        "desc": "Target SIM phone number; used to look up SIM when deviceid/deviceids are absent"
+      }
+    ]
+  },
+  {
+    "name": "sendOutboundSMS",
+    "group": "sms",
+    "method": "POST",
+    "path": "/sms/outgoing/",
+    "kind": "write",
+    "billable": true,
+    "summary": "Send an outbound SMS from a SIM",
+    "params": [
+      {
+        "name": "body",
+        "in": "body",
+        "type": "string",
+        "desc": "SMS message body",
+        "required": true
+      },
+      {
+        "name": "destinationphonenumber",
+        "in": "body",
+        "type": "string",
+        "desc": "Destination phone number",
+        "required": true
+      },
+      {
+        "name": "deviceid",
+        "in": "body",
+        "type": "integer",
+        "desc": "Device ID of the sending device; required if phonenumber is not provided"
+      },
+      {
+        "name": "phonenumber",
+        "in": "body",
+        "type": "string",
+        "desc": "Phone number of the sending device; required if deviceid is not provided"
+      }
+    ]
+  },
+  {
+    "name": "addDeviceTag",
+    "group": "tags",
+    "method": "POST",
+    "path": "/devices/tags",
+    "kind": "write",
+    "summary": "Create a tag",
+    "desc": "Creates a new SIM tag in the caller's current organization. SIMs (devices) can optionally be linked to the tag at creation time via deviceids or bulk-selection parameters. Bulk selection requires the `bulk_tag` feature flag on the organization.",
+    "params": [
+      {
+        "name": "allSelected",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, select all devices in the organization (subject to excludedDeviceIds)."
+      },
+      {
+        "name": "deviceFilters",
+        "in": "body",
+        "type": "object",
+        "desc": "Filter criteria for bulk device selection via BulkSelection. When resolved from the database (default), accepts the same filter fields as GET /devices (e.g. states, tagids, planid). When useSearch is true, also accepts search-index filter fields (e.g. links_cur_billing_data_used)."
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Explicit list of device IDs to include in the selection."
+      },
+      {
+        "name": "excludedDeviceIds",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Device IDs to exclude from the bulk selection."
+      },
+      {
+        "name": "pagesSelected",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Top-level page numbers selected; presence triggers bulk device selection."
+      },
+      {
+        "name": "useSearch",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, resolve the device selection from the search index using deviceFilters instead of the database."
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string",
+        "desc": "Name for the new tag",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "deleteDeviceTag",
+    "group": "tags",
+    "method": "DELETE",
+    "path": "/devices/tags/{tagId}",
+    "kind": "destructive",
+    "summary": "Delete tag",
+    "desc": "Deletes a SIM tag. If the tag is associated with any SIMs, the tag is removed from those SIMs.",
+    "params": [
+      {
+        "name": "tagId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device tag",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "getDeviceTags",
+    "group": "tags",
+    "method": "GET",
+    "path": "/devices/tags",
+    "kind": "read",
+    "summary": "List all tags",
+    "desc": "Get all tags. If you specify an org, this will only return the tags for the org.",
+    "params": [
+      {
+        "name": "orgid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter results to this organization ID"
+      },
+      {
+        "name": "deviceids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs to filter by"
+      }
+    ]
+  },
+  {
+    "name": "linkDeviceTag",
+    "group": "tags",
+    "method": "POST",
+    "path": "/devices/tags/{tagId}/link",
+    "kind": "write",
+    "summary": "Add tag to SIMs",
+    "desc": "Add a tag to specified SIMs (devices) via deviceids or bulk-selection parameters. Bulk selection requires the `bulk_tag` feature flag on the organization.",
+    "params": [
+      {
+        "name": "tagId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device tag",
+        "required": true
+      },
+      {
+        "name": "allSelected",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, select all devices in the organization (subject to excludedDeviceIds)."
+      },
+      {
+        "name": "deviceFilters",
+        "in": "body",
+        "type": "object",
+        "desc": "Filter criteria for bulk device selection via BulkSelection. When resolved from the database (default), accepts the same filter fields as GET /devices (e.g. states, tagids, planid). When useSearch is true, also accepts search-index filter fields (e.g. links_cur_billing_data_used)."
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Explicit list of device IDs to include in the selection."
+      },
+      {
+        "name": "excludedDeviceIds",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Device IDs to exclude from the bulk selection."
+      },
+      {
+        "name": "pagesSelected",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Top-level page numbers selected; presence triggers bulk device selection."
+      },
+      {
+        "name": "useSearch",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, resolve the device selection from the search index using deviceFilters instead of the database."
+      }
+    ]
+  },
+  {
+    "name": "unlinkDeviceTag",
+    "group": "tags",
+    "method": "POST",
+    "path": "/devices/tags/{tagId}/unlink",
+    "kind": "write",
+    "summary": "Remove tag from SIMs",
+    "desc": "Removes a tag from specified SIMs (devices) via deviceids or bulk-selection parameters. Returns the tag with its remaining linked devices. Bulk selection requires the `bulk_tag` feature flag on the organization.",
+    "params": [
+      {
+        "name": "tagId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the device tag",
+        "required": true
+      },
+      {
+        "name": "allSelected",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, select all devices in the organization (subject to excludedDeviceIds)."
+      },
+      {
+        "name": "deviceFilters",
+        "in": "body",
+        "type": "object",
+        "desc": "Filter criteria for bulk device selection via BulkSelection. When resolved from the database (default), accepts the same filter fields as GET /devices (e.g. states, tagids, planid). When useSearch is true, also accepts search-index filter fields (e.g. links_cur_billing_data_used)."
+      },
+      {
+        "name": "deviceids",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Explicit list of device IDs to include in the selection."
+      },
+      {
+        "name": "excludedDeviceIds",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Device IDs to exclude from the bulk selection."
+      },
+      {
+        "name": "pagesSelected",
+        "in": "body",
+        "type": "array",
+        "items": "integer",
+        "desc": "Top-level page numbers selected; presence triggers bulk device selection."
+      },
+      {
+        "name": "useSearch",
+        "in": "body",
+        "type": "boolean",
+        "desc": "When true, resolve the device selection from the search index using deviceFilters instead of the database."
+      }
+    ]
+  },
+  {
+    "name": "updateDeviceTagName",
+    "group": "tags",
+    "method": "PUT",
+    "path": "/devices/tags/{tagId}/updatetagname",
+    "kind": "write",
+    "summary": "Rename a tag",
+    "desc": "Update a tag name for the given tag",
+    "params": [
+      {
+        "name": "tagId",
+        "in": "path",
+        "type": "integer",
+        "desc": "ID of the SIM tag",
+        "required": true
+      },
+      {
+        "name": "name",
+        "in": "body",
+        "type": "string",
+        "desc": "New name for the tag",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "createTunnelKey",
+    "group": "tunnels",
+    "method": "POST",
+    "path": "/tunnelkeys/",
+    "kind": "write",
+    "summary": "Create a tunnel key",
+    "desc": "Creates a new tunnel key. If `public_key` is omitted, the server generates a 2048-bit RSA keypair and returns the private key in the response — save it immediately, it is not stored. The key type must be `ssh-rsa`. At most 5 enabled keys are allowed per user (not per organization). Once the limit of 5 is reached for the user you must disable keys before being allowed to add more. All enabled keys are allowed access to all of the user's devices that have tunneling enabled across any organizations the user belongs to. If none of the user's orgs have a plan that supports device tunneling, this endpoint returns 403.",
+    "params": [
+      {
+        "name": "public_key",
+        "in": "body",
+        "type": "string",
+        "desc": "OpenSSH-format RSA public key; if omitted the server generates a keypair"
+      }
+    ]
+  },
+  {
+    "name": "disableTunnelKey",
+    "group": "tunnels",
+    "method": "POST",
+    "path": "/tunnelkeys/{keyId}/disable/",
+    "kind": "write",
+    "summary": "Disable a tunnel key",
+    "desc": "Disables a tunnel key so it can no longer be used to authenticate with SpaceBridge. Use this to revoke a key you no longer trust, or to free up a slot so you can add or enable another key (at most 5 can be enabled per user). Disabled keys are kept, not deleted, and can be re-enabled later. They are hidden from the list endpoint unless `withdisabled=1` is passed.",
+    "params": [
+      {
+        "name": "keyId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Tunnel key ID",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "enableTunnelKey",
+    "group": "tunnels",
+    "method": "POST",
+    "path": "/tunnelkeys/{keyId}/enable/",
+    "kind": "write",
+    "summary": "Enable a tunnel key",
+    "desc": "Re-enables a previously disabled tunnel key. At most 5 keys can be enabled per user at once; if 5 are already enabled, this returns 400 and you must disable another key first. Enabled keys can access every tunneling-enabled device the user can reach, across all organizations they belong to.",
+    "params": [
+      {
+        "name": "keyId",
+        "in": "path",
+        "type": "integer",
+        "desc": "Tunnel key ID",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "listTunnelKeys",
+    "group": "tunnels",
+    "method": "GET",
+    "path": "/tunnelkeys/",
+    "kind": "read",
+    "summary": "List tunnel keys for the current user",
+    "desc": "Returns the authenticated user's tunnel keys. Requires the organization to have tunnel access enabled.",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with ID less than this value"
+      },
+      {
+        "name": "withdisabled",
+        "in": "query",
+        "type": "integer",
+        "desc": "Include disabled tunnel keys (0 or 1; defaults to 0)"
+      }
+    ]
+  },
+  {
+    "name": "getBillingUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/data/billing",
+    "kind": "read",
+    "summary": "List billing usage records",
+    "desc": "Returns total data usage for each SIM summarized by the SIM's unique 30-day billing period. Records are returned per link (profile) ID by billing period, within the date range specified. Monthly Recurring Charges are billed every 30 days beginning at the time the device was activated. Data is available for the last three months.",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "linkid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific cellular link (SIM profile) ID"
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of link (SIM profile) IDs to filter by"
+      },
+      {
+        "name": "deviceids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device IDs to filter by"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device tag IDs to filter by"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      },
+      {
+        "name": "islive",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include only live (non-paused) devices"
+      },
+      {
+        "name": "startat",
+        "in": "query",
+        "type": "string",
+        "desc": "Return results with record ID less than this value"
+      },
+      {
+        "name": "maxperiodsback",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of billing periods to look back"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device tag ID"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by device tag name"
+      }
+    ]
+  },
+  {
+    "name": "getDailyUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/data/daily",
+    "kind": "read",
+    "summary": "List daily aggregated data usage",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "linkid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific cellular link (SIM profile) ID"
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of link (SIM profile) IDs to filter by"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device tag IDs to filter by"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      },
+      {
+        "name": "islive",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include only live (non-paused) devices"
+      },
+      {
+        "name": "aggregateall",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, aggregate usage across all matching records into a single row"
+      },
+      {
+        "name": "startat",
+        "in": "query",
+        "type": "string",
+        "desc": "Return results with record ID less than this value"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device tag ID"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by device tag name"
+      },
+      {
+        "name": "dataplansubscriptionid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by data plan subscription ID"
+      }
+    ]
+  },
+  {
+    "name": "getLastPeriodWithUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/data/last-period-with-usage",
+    "kind": "read",
+    "summary": "Get the last billing period that had usage activity"
+  },
+  {
+    "name": "getMonthlyUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/data/monthly",
+    "kind": "read",
+    "summary": "List monthly aggregated data usage",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "linkid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific cellular link (SIM profile) ID"
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of link (SIM profile) IDs to filter by"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device tag IDs to filter by"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      },
+      {
+        "name": "islive",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include only live (non-paused) devices"
+      },
+      {
+        "name": "aggregateall",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, aggregate usage across all matching records into a single row"
+      },
+      {
+        "name": "startat",
+        "in": "query",
+        "type": "string",
+        "desc": "Return results with record ID less than this value"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device tag ID"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by device tag name"
+      }
+    ]
+  },
+  {
+    "name": "getRecentUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/data/",
+    "kind": "read",
+    "summary": "List recent data usage records",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 5000)"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "linkid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific cellular link (SIM profile) ID"
+      },
+      {
+        "name": "linkids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of link (SIM profile) IDs to filter by"
+      },
+      {
+        "name": "tagids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of device tag IDs to filter by"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      },
+      {
+        "name": "islive",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include only live (non-paused) devices"
+      },
+      {
+        "name": "getdeviceinfo",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include device metadata in each record"
+      },
+      {
+        "name": "getplaninfo",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include data plan metadata in each record"
+      },
+      {
+        "name": "getprofileinfo",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include SIM profile metadata in each record"
+      },
+      {
+        "name": "getcountryinfo",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include country metadata in each record"
+      },
+      {
+        "name": "getlocationinfo",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, include location metadata in each record"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with record ID less than this value"
+      },
+      {
+        "name": "higherthanid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with record ID greater than this value"
+      },
+      {
+        "name": "simcardids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of SIM card IDs"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device tag ID"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by device tag name"
+      }
+    ]
+  },
+  {
+    "name": "getSIMsCurrentBillingPeriodUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/billing/simcard/{simcardid}",
+    "kind": "read",
+    "summary": "Get current billing period usage for a SIM card",
+    "desc": "Returns one aggregate usage record for a SIM's current unique 30-day billing period. Optionally restrict the total to one cellular link; linkids identifies all links included in the aggregate. Set with_session_details=true to also receive, per link, the most recent closed session rolled into the total (most_recent_sessions) and any in-flight session not yet billed (open_sessions).",
+    "params": [
+      {
+        "name": "simcardid",
+        "in": "path",
+        "type": "integer",
+        "desc": "SIM card ID to get current billing period usage for",
+        "required": true
+      },
+      {
+        "name": "linkid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by a specific cellular link (SIM profile) ID"
+      },
+      {
+        "name": "with_session_details",
+        "in": "query",
+        "type": "boolean",
+        "desc": "When true, adds most_recent_sessions and open_sessions (one entry per link, each carrying its linkid) to the record. Defaults to false."
+      }
+    ]
+  },
+  {
+    "name": "getSMSUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/sms/",
+    "kind": "read",
+    "summary": "List SMS usage records",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return"
+      },
+      {
+        "name": "before",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID less than this value (cursor-based pagination)"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with ID greater than this value (cursor-based pagination)"
+      },
+      {
+        "name": "simcardid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by SIM card ID"
+      },
+      {
+        "name": "simcardids",
+        "in": "query",
+        "type": "string",
+        "desc": "Comma-separated list of SIM card IDs"
+      },
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      },
+      {
+        "name": "aggregate",
+        "in": "query",
+        "type": "string",
+        "desc": "Return counts per SIM/profile and aggregation period; omit for individual messages",
+        "enum": [
+          "month",
+          "day",
+          "hour",
+          "billing"
+        ]
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return results with record ID less than this value (non-aggregate mode only)"
+      },
+      {
+        "name": "maxperiodsback",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum billing periods to look back (billing aggregate mode only)"
+      },
+      {
+        "name": "tagid",
+        "in": "query",
+        "type": "integer",
+        "desc": "Filter by device tag ID"
+      },
+      {
+        "name": "tagname",
+        "in": "query",
+        "type": "string",
+        "desc": "Filter by device tag name"
+      },
+      {
+        "name": "usagetype",
+        "in": "query",
+        "type": "string",
+        "desc": "Result grouping: \"persim\" (default), \"perprofile\", or \"simtotal\". With aggregation, simtotal returns one row per SIM per period; without aggregation, individual messages. Neither simtotal mode duplicates rows per profile.",
+        "enum": [
+          "persim",
+          "perprofile",
+          "simtotal"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "getTotalUsage",
+    "group": "usage",
+    "method": "GET",
+    "path": "/usage/data/total",
+    "kind": "read",
+    "summary": "Get aggregated total data usage",
+    "params": [
+      {
+        "name": "timestart",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records from this time onward"
+      },
+      {
+        "name": "timeend",
+        "in": "query",
+        "type": "integer",
+        "desc": "Unix timestamp; return records up to this time"
+      }
+    ]
+  }
+]
