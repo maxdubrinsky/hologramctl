@@ -44,6 +44,10 @@ func TestLive(t *testing.T) {
 		endpoint = hologram.DefaultEndpoint
 	}
 	c := loadChecker(t, endpoint, key)
+	c.OrgID = os.Getenv("HOLOGRAM_ORGID")
+	if c.OrgID != "" {
+		t.Logf("scoped to organization %s", c.OrgID)
+	}
 
 	results := c.Run(context.Background(), Probes())
 	failed := 0
@@ -117,6 +121,41 @@ func TestCatchesSchemaDrift(t *testing.T) {
 	}
 	if results[2].Skipped == "" {
 		t.Errorf("probe with an unlearned placeholder ran anyway")
+	}
+}
+
+// HOLOGRAM_ORGID must reach every probe that filters by org, and seed the
+// {orgId} path placeholder ahead of whatever listOrganizations returns first.
+func TestOrgScoping(t *testing.T) {
+	var seen []string
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.URL.Path+"?"+r.URL.RawQuery)
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/1/organizations" {
+			fmt.Fprint(w, `{"success":true,"data":[{"id":1}]}`)
+			return
+		}
+		fmt.Fprint(w, `{"success":true,"data":[]}`)
+	}))
+	defer api.Close()
+
+	c := loadChecker(t, api.URL+"/api/1", "k")
+	c.OrgID = "42"
+	c.Run(context.Background(), []Probe{
+		{Operation: "listOrganizations", Path: "/organizations", Learn: firstID("orgId")},
+		{Operation: "getOrganization", Path: "/organizations/{orgId}"},
+		{Operation: "getDevices", Path: "/devices"},
+		{Operation: "getPlans", Path: "/plans"},
+	})
+	want := map[string]bool{
+		"/api/1/organizations/42?": true,
+		"/api/1/devices?orgid=42":  true,
+	}
+	for _, s := range seen {
+		delete(want, s)
+	}
+	if len(want) > 0 {
+		t.Errorf("missing requests %v; saw %v", want, seen)
 	}
 }
 

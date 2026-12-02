@@ -19,6 +19,11 @@ First version. A CLI and MCP server covering all 74 operations in Hologram's pub
 - `cmd/gen-catalog` to fetch the spec, regenerate the catalogue, verify it, and report changes between two specs.
 - Scheduled workflows: spec drift PRs with a caller-facing change report and oasdiff's breaking-change check, and a live contract check that validates real responses against the documented schemas.
 
+### Contract check
+
+- Confirmed spec deviations are tracked in `internal/contract/known.go`: logged as known, failed only if new, and flagged as stale once they stop occurring. First live run found `registered` returned as `YYYY-MM-DD HH:MM:SS` where the spec documents RFC 3339, and an undocumented 400 from `/devices/locations` on an account with no SIMs.
+- `HOLOGRAM_ORGID` scopes the live sweep to one organization, so per-SIM endpoints are checked against a real SIM.
+
 ### Security
 
 - The MCP server is read-only by default. Changes need `--allow-writes`, and anything that can cost money needs `--allow-billable`. Refused calls never reach Hologram, and each refusal names the CLI command to run instead.

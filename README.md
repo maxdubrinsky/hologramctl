@@ -112,7 +112,7 @@ Three things keep this tool honest about an API that changes without notice:
 
 - **Spec drift** (`.github/workflows/spec-drift.yml`, daily). Fetches Hologram's OpenAPI document. If it changed, it opens a PR with the new spec and regenerated catalogue, and a report of what changed for callers (operations removed or moved, parameters removed, retyped or newly required) plus [oasdiff](https://github.com/oasdiff/oasdiff)'s breaking-change check, which also covers response schemas. Breaking changes get a `breaking` label.
 - **Reviewed classification** (`cmd/gen-catalog/policy.go`). Every operation has a person's decision about whether it is safe to hand to a model. The spec cannot say that, so a new operation fails CI until someone classifies it, and the MCP server's gates never rest on a guess.
-- **Live contract check** (`.github/workflows/contract.yml`, daily). Calls read-only endpoints with a real key and validates the responses against the documented schemas. This catches the API drifting from its own docs, like a field turning `null` or changing type. It needs a `HOLOGRAM_API_KEY` repository secret and skips without one. A failure opens a `contract-break` issue.
+- **Live contract check** (`.github/workflows/contract.yml`, daily). Calls read-only endpoints with a real key and validates the responses against the documented schemas. This catches the API drifting from its own docs, like a field turning `null` or changing type. It needs a `HOLOGRAM_API_KEY` repository secret and skips without one. Set a `HOLOGRAM_ORGID` repository variable to check an organization that has SIMs; without it the API answers for the key owner's personal organization, which may have none, and the per-SIM probes skip. Confirmed mismatches are listed in `internal/contract/known.go` and logged rather than failed, so a failure always means something new. A failure opens a `contract-break` issue.
 
 PRs opened with the default `GITHUB_TOKEN` do not trigger other workflows, so the drift workflow runs the test suite itself and puts the result in the PR. Add a `DRIFT_TOKEN` secret (a fine-grained token with contents and pull request write access on the repo) to have CI run on drift PRs as well.
 
@@ -124,7 +124,7 @@ To regenerate by hand:
 go run ./cmd/gen-catalog -fetch          # download the live spec, regenerate
 go run ./cmd/gen-catalog -check          # verify the catalogue is current and reviewed
 go run ./cmd/gen-catalog -diff old.json  # report changes against an older spec
-HOLOGRAM_API_KEY=... go test ./internal/contract -run TestLive -v
+HOLOGRAM_API_KEY=... HOLOGRAM_ORGID=... go test ./internal/contract -run TestLive -v
 ```
 
 ## Licence

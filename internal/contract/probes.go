@@ -34,9 +34,14 @@ func Probes() []Probe {
 	}
 }
 
-// firstID learns the id of the first record in a list response.
+// firstID learns the id of the first record in a list response, unless the
+// value is already known (an org set with HOLOGRAM_ORGID wins over whichever
+// organization the API happens to list first).
 func firstID(name string) func(any, map[string]string) {
 	return func(data any, into map[string]string) {
+		if _, set := into[name]; set {
+			return
+		}
 		list, ok := data.([]any)
 		if !ok || len(list) == 0 {
 			return

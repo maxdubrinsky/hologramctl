@@ -31,6 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HOLOGRAM_API_KEY: ${{ secrets.HOLOGRAM_API_KEY }}
+      # Optional: the organization to check, so per-SIM endpoints have a SIM
+      # to answer about. Without it the API uses the key owner's personal org.
+      HOLOGRAM_ORGID: ${{ vars.HOLOGRAM_ORGID }}
     steps:
       - name: Skip without a key
         if: env.HOLOGRAM_API_KEY == ''

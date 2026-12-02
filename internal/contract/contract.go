@@ -20,6 +20,8 @@ import (
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/getkin/kin-openapi/routers"
 	"github.com/getkin/kin-openapi/routers/gorillamux"
+
+	"github.com/maxdubrinsky/hologramctl/internal/catalog"
 )
 
 // Probe is one read-only request to check. Path may contain {name}
@@ -62,7 +64,12 @@ type Checker struct {
 	// Endpoint is the API base URL requests go to.
 	Endpoint string
 	APIKey   string
-	HTTP     *http.Client
+	// OrgID scopes the sweep to one organization: it is sent as the orgid
+	// filter on every probe whose operation takes one, and seeds {orgId}.
+	// Without it the API answers for the key owner's personal organization,
+	// which may hold no SIMs at all.
+	OrgID string
+	HTTP  *http.Client
 }
 
 // New builds a checker for a loaded spec.
@@ -91,6 +98,9 @@ func New(doc *openapi3.T, endpoint, apiKey string) (*Checker, error) {
 // Run executes the probes in order and validates each response.
 func (c *Checker) Run(ctx context.Context, probes []Probe) []Result {
 	learned := map[string]string{}
+	if c.OrgID != "" {
+		learned["orgId"] = c.OrgID
+	}
 	var out []Result
 	for _, p := range probes {
 		out = append(out, c.run(ctx, p, learned))
@@ -128,6 +138,13 @@ func (c *Checker) run(ctx context.Context, p Probe, learned map[string]string) R
 	query := url.Values{}
 	for k, vs := range p.Query {
 		query[k] = vs
+	}
+	if c.OrgID != "" && query.Get("orgid") == "" {
+		if o, ok := catalog.Lookup(p.Operation); ok {
+			if prm, ok := o.Param("orgid"); ok && prm.In == catalog.InQuery {
+				query.Set("orgid", c.OrgID)
+			}
+		}
 	}
 
 	target := c.Endpoint + path
