@@ -15,7 +15,7 @@ First version. A CLI and MCP server covering all 74 operations in Hologram's pub
 - A default organization (`org_id` or `HOLOGRAM_ORGID`) applied to the `orgid` query filter, never to a body `orgid`, which names a destination.
 - `--all` to follow pagination, `--envelope` to see pagination fields, `--fields` with dotted paths, table output, and `--dry-run`.
 - Retries with backoff on HTTP 429, as Hologram's docs ask.
-- `hologramctl mcp`, an MCP server exposing the whole API through three tools.
+- `hologramctl mcp`, an MCP server exposing the whole API through three tools, each declaring all four annotation hints explicitly. `hologram_call`'s follow the server's mode.
 - `cmd/gen-catalog` to fetch the spec, regenerate the catalogue, verify it, and report changes between two specs.
 - Scheduled workflows: spec drift PRs with a caller-facing change report and oasdiff's breaking-change check, and a live contract check that validates real responses against the documented schemas.
 

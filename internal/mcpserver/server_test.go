@@ -206,3 +206,33 @@ func TestListGroups(t *testing.T) {
 		t.Errorf("search: %s", out)
 	}
 }
+
+// Every tool must send all four annotation hints as explicit booleans, and
+// hologram_call's must follow the server's mode.
+func TestAllHintsExplicit(t *testing.T) {
+	for _, opts := range []Options{{}, {AllowWrites: true}, {AllowBillable: true}} {
+		session, _ := connect(t, opts)
+		res, err := session.ListTools(context.Background(), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, tool := range res.Tools {
+			blob, _ := json.Marshal(tool.Annotations)
+			var hints map[string]any
+			_ = json.Unmarshal(blob, &hints)
+			for _, h := range []string{"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"} {
+				if _, ok := hints[h].(bool); !ok {
+					t.Errorf("%+v %s: %s missing or not a boolean in %s", opts, tool.Name, h, blob)
+				}
+			}
+			if tool.Name == "hologram_call" {
+				writes := opts.AllowWrites || opts.AllowBillable
+				if hints["readOnlyHint"] != !writes || hints["destructiveHint"] != writes || hints["idempotentHint"] != false || hints["openWorldHint"] != true {
+					t.Errorf("%+v hologram_call hints = %s", opts, blob)
+				}
+			} else if hints["readOnlyHint"] != true || hints["destructiveHint"] != false || hints["openWorldHint"] != false {
+				t.Errorf("%s hints = %s", tool.Name, blob)
+			}
+		}
+	}
+}

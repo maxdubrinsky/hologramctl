@@ -77,14 +77,14 @@ List the Hologram API operations available through hologram_call.
 
 With no arguments it returns the groups and their sizes, which is the cheapest
 way to orient. Pass group or search to list actual operations.`),
-		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true},
+		Annotations: catalogueHints(),
 	}, s.listOperations)
 
 	mcp.AddTool(srv, &mcp.Tool{
 		Name:        "hologram_describe_operation",
 		Title:       "Describe a Hologram API operation",
 		Description: "Show an operation's parameters (where each goes, its type, whether it is required), and whether calling it changes anything or costs money.",
-		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true},
+		Annotations: catalogueHints(),
 	}, s.describeOperation)
 
 	mcp.AddTool(srv, &mcp.Tool{
@@ -96,14 +96,37 @@ Call a Hologram API operation by its operationId and return the JSON response.
 Parameters are validated against the documented signature first, so check
 hologram_describe_operation when unsure. Path, query and body parameters all
 go in params by name. ` + s.policyLine()),
-		Annotations: &mcp.ToolAnnotations{
-			ReadOnlyHint:    !opts.AllowWrites,
-			DestructiveHint: ptr(opts.AllowWrites),
-			OpenWorldHint:   ptr(true),
-		},
+		Annotations: callHints(opts),
 	}, s.call)
 
 	return srv
+}
+
+// catalogueHints describes the discovery tools, which only read the embedded
+// catalogue: no side effects, same answer every time, and no network. All
+// four hints are set explicitly because some directories reject a tool that
+// leaves any of them to the protocol default.
+func catalogueHints() *mcp.ToolAnnotations {
+	return &mcp.ToolAnnotations{
+		ReadOnlyHint:    true,
+		DestructiveHint: ptr(false),
+		IdempotentHint:  true,
+		OpenWorldHint:   ptr(false),
+	}
+}
+
+// callHints describes hologram_call for the mode the server runs in. It is
+// read-only only when the policy refuses every write. With writes allowed it
+// can deactivate SIMs or delete tags, so it is destructive. It is never
+// idempotent: sending an SMS or resuming a SIM twice is not the same as once.
+// It always reaches Hologram's API, so it is open-world.
+func callHints(opts Options) *mcp.ToolAnnotations {
+	return &mcp.ToolAnnotations{
+		ReadOnlyHint:    !opts.AllowWrites,
+		DestructiveHint: ptr(opts.AllowWrites),
+		IdempotentHint:  false,
+		OpenWorldHint:   ptr(true),
+	}
 }
 
 func (s *Server) policyLine() string {
