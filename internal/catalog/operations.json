@@ -1070,8 +1070,14 @@
     "kind": "write",
     "billable": true,
     "summary": "Activate SIMs (bulk)",
-    "desc": "Activate SIMs by ICCID range, individual ICCID list, or EID range. Any ICCID of a profile manufactured on the SIM can be used to activate a SIM. Maximum of 2,500 SIMs per request. Once a SIM is activated, you can begin passing data. `plan` and `zone` are required for all live activations. The start and end ICCID in a range must be real ICCIDs.",
+    "desc": "Activate SIMs by ICCID range, individual ICCID list, or EID range. Any ICCID of a profile manufactured on the SIM can be used to activate a SIM. Maximum of 2,500 SIMs per request. Once a SIM is activated, you can begin passing data. `plan` and `zone` are required for all live activations. The start and end ICCID in a range must be real ICCIDs.\n\n`overage_limit` sets bytes above the plan's included data and is deprecated; `data_limit_bytes` sets the total data limit instead, including the plan's included data, and cannot be combined with `overage_limit`.",
     "params": [
+      {
+        "name": "data_limit_bytes",
+        "in": "body",
+        "type": "integer",
+        "desc": "Absolute total data usage limit in bytes (plan included data plus overage) applied to every SIM being activated; SIM pauses when usage reaches this value. Null means no limit. Cannot be combined with overage_limit."
+      },
       {
         "name": "eidrange",
         "in": "body",
@@ -1088,7 +1094,7 @@
         "name": "overage_limit",
         "in": "body",
         "type": "integer",
-        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+        "desc": "**Deprecated:** use `data_limit_bytes` instead. Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Cannot be combined with data_limit_bytes."
       },
       {
         "name": "plan",
@@ -1112,7 +1118,7 @@
       {
         "name": "smslimit",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Maximum number of SMS messages allowed, within the organization's SMS limit; SIM is paused when this limit is reached (-1 for no limit)"
       },
       {
@@ -1124,7 +1130,7 @@
       {
         "name": "threshold",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Data warning threshold in bytes. An event is created when data usage exceeds this value (-1 for no threshold)"
       },
       {
@@ -1176,7 +1182,7 @@
         "name": "overage_limit",
         "in": "body",
         "type": "integer",
-        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Omit to keep current limits. Cannot be combined with data_limit_bytes."
+        "desc": "**Deprecated:** use `data_limit_bytes` instead. Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Omit to keep current limits. Cannot be combined with data_limit_bytes."
       },
       {
         "name": "planid",
@@ -1240,7 +1246,7 @@
         "name": "overage_limit",
         "in": "body",
         "type": "integer",
-        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Omit to keep current limits. Cannot be combined with data_limit_bytes."
+        "desc": "**Deprecated:** use `data_limit_bytes` instead. Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Omit to keep current limits. Cannot be combined with data_limit_bytes."
       },
       {
         "name": "planid",
@@ -1370,19 +1376,26 @@
     "path": "/devices/usagelimit",
     "kind": "write",
     "summary": "Update SIM usage limits (bulk)",
-    "desc": "Updates the data usage limit, SMS limit, and data warning threshold for one or more SIMs using the device ID for each SIM. Values must be >= -1 where -1 means no limit.\n\nData usage limits are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB data limit will trigger an event when the SIM uses 750 MB of data.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
+    "desc": "Updates the data usage limit, SMS limit, and data warning threshold for one or more SIMs using the device ID for each SIM. datathreshold, overagelimit, and smslimit must be >= -1, where -1 means no limit. data_limit_bytes must be >= 1, or null for no limit.\n\nOverage limits (overagelimit) are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB overage limit will trigger an event when the SIM uses 750 MB of data. data_limit_bytes sets the total data limit instead, including the plan's included data; it cannot be combined with overagelimit.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
     "any_of": [
       [
         "datathreshold",
         "overagelimit",
-        "smslimit"
+        "smslimit",
+        "data_limit_bytes"
       ]
     ],
     "params": [
       {
+        "name": "data_limit_bytes",
+        "in": "body",
+        "type": "integer",
+        "desc": "Absolute total data usage limit in bytes (plan included data plus overage); SIM pauses when usage reaches this value. Null removes the limit. Omit to keep the current limit. Cannot be combined with overagelimit."
+      },
+      {
         "name": "datathreshold",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Data warning threshold in bytes; an event is created when data usage reaches this value (-1 for no limit)"
       },
       {
@@ -1396,13 +1409,13 @@
       {
         "name": "overagelimit",
         "in": "body",
-        "type": "number",
-        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+        "type": "integer",
+        "desc": "**Deprecated:** use `data_limit_bytes` instead. Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Cannot be combined with data_limit_bytes."
       },
       {
         "name": "smslimit",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Maximum number of SMS messages allowed, within the organization's SMS limit; SIM is paused when this limit is reached"
       }
     ]
@@ -1414,12 +1427,13 @@
     "path": "/devices/{deviceId}/usagelimit",
     "kind": "write",
     "summary": "Update SIM usage limits",
-    "desc": "Updates the data usage limit, SMS limit, and data warning threshold for a SIM using the device ID for the SIM. Values must be >= -1, where -1 means no limit.\n\nData usage limits are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB data limit will trigger an event when the SIM uses 750 MB of data.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
+    "desc": "Updates the data usage limit, SMS limit, and data warning threshold for a SIM using the device ID for the SIM. datathreshold, overagelimit, and smslimit must be >= -1, where -1 means no limit. data_limit_bytes must be >= 1, or null for no limit.\n\nOverage limits (overagelimit) are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB overage limit will trigger an event when the SIM uses 750 MB of data. data_limit_bytes sets the total data limit instead, including the plan's included data; it cannot be combined with overagelimit.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
     "any_of": [
       [
         "datathreshold",
         "overagelimit",
-        "smslimit"
+        "smslimit",
+        "data_limit_bytes"
       ]
     ],
     "params": [
@@ -1431,21 +1445,27 @@
         "required": true
       },
       {
+        "name": "data_limit_bytes",
+        "in": "body",
+        "type": "integer",
+        "desc": "Absolute total data usage limit in bytes (plan included data plus overage); SIM pauses when usage reaches this value. Null removes the limit. Omit to keep the current limit. Cannot be combined with overagelimit."
+      },
+      {
         "name": "datathreshold",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Data warning threshold in bytes; an event is created when data usage reaches this value (-1 for no limit)"
       },
       {
         "name": "overagelimit",
         "in": "body",
-        "type": "number",
-        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+        "type": "integer",
+        "desc": "**Deprecated:** use `data_limit_bytes` instead. Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Cannot be combined with data_limit_bytes."
       },
       {
         "name": "smslimit",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Maximum number of SMS messages allowed, within the organization's SMS limit; SIM is paused when this limit is reached"
       }
     ]
@@ -1539,19 +1559,26 @@
     "path": "/devices/batch/usagelimit",
     "kind": "write",
     "summary": "Update SIM data usage limits (batch)",
-    "desc": "Create a batch job to update the usage limits for a large set of SIMs using the device ID for each SIM. Returns a list of tasks for the batch runner.\n\nData usage limits are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB data limit will trigger an event when the SIM uses 750 MB of data.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
+    "desc": "Create a batch job to update the usage limits for a large set of SIMs using the device ID for each SIM. Returns a list of tasks for the batch runner.\n\nOverage limits (overagelimit) are applied above the included data in the SIM's data plan; a 500 MB data plan with a 250 MB overage limit will trigger an event when the SIM uses 750 MB of data. data_limit_bytes sets the total data limit instead, including the plan's included data; it cannot be combined with overagelimit.\n\nSMS limits can be reduced, or raised back up to your organization's maximum SMS limit.",
     "any_of": [
       [
         "datathreshold",
         "overagelimit",
-        "smslimit"
+        "smslimit",
+        "data_limit_bytes"
       ]
     ],
     "params": [
       {
+        "name": "data_limit_bytes",
+        "in": "body",
+        "type": "integer",
+        "desc": "Absolute total data usage limit in bytes (plan included data plus overage); SIM pauses when usage reaches this value. Null removes the limit. Omit to keep the current limit. Cannot be combined with overagelimit."
+      },
+      {
         "name": "datathreshold",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "Data warning threshold in bytes; an event is created when data usage reaches this value (-1 for no limit)"
       },
       {
@@ -1565,13 +1592,13 @@
       {
         "name": "overagelimit",
         "in": "body",
-        "type": "number",
-        "desc": "Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only)"
+        "type": "integer",
+        "desc": "**Deprecated:** use `data_limit_bytes` instead. Additional bytes of data allowed above the plan's included data; SIM pauses when usage exceeds plan included data plus this value (-1 for unlimited, 0 for plan included data only). Cannot be combined with data_limit_bytes."
       },
       {
         "name": "smslimit",
         "in": "body",
-        "type": "number",
+        "type": "integer",
         "desc": "SMS limit; SIM is paused when this limit is reached (-1 for no limit)"
       }
     ]
@@ -2923,7 +2950,21 @@
     "method": "GET",
     "path": "/usage/data/last-period-with-usage",
     "kind": "read",
-    "summary": "Get the last billing period that had usage activity"
+    "summary": "Get the last billing period that had usage activity",
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "desc": "Maximum number of results to return (max 50000)"
+      },
+      {
+        "name": "startafter",
+        "in": "query",
+        "type": "integer",
+        "desc": "Return records with record_id greater than this value (cursor-based pagination). Pass the lastid of the previous page."
+      }
+    ]
   },
   {
     "name": "getMonthlyUsage",
